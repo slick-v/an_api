@@ -71,3 +71,5 @@ button.link { padding: 0; color: var(--accent); background: none; border: none; 
 }
 .grid .actions { margin-top: auto; }
 .content { color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.load-more { display: block; margin: 24px auto 0; }

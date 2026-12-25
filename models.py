@@ -1,5 +1,5 @@
 # models.py
-from sqlalchemy import Column, Integer, String, Text,ForeignKey
+from sqlalchemy import Column, Integer, String, Text,ForeignKey, Index
 from sqlalchemy.orm import relationship
 from db import Base
 
@@ -13,6 +13,7 @@ class Note(Base):
     owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     owner = relationship("User", back_populates="notes")
+    __table_args__ = (Index("ix_notes_owner_id_id", "owner_id", "id"),)
 
 
 # USER

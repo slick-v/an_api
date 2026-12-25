@@ -43,7 +43,9 @@ export const login = (email, password) =>
     body: new URLSearchParams({ username: email, password }),
   });
 
-export const getNotes = () => request("/notes");
+export const PAGE_SIZE = 20;
+export const getNotes = (beforeId) =>
+  request(`/notes?limit=${PAGE_SIZE}` + (beforeId ? `&before_id=${beforeId}` : ""));
 export const createNote = (note) => sendJson("/notes", "POST", note);
 export const updateNote = (id, note) => sendJson(`/notes/${id}`, "PUT", note);
 export const deleteNote = (id) => request(`/notes/${id}`, { method: "DELETE" });

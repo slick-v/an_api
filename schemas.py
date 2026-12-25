@@ -1,21 +1,26 @@
 # schemas.py
-from pydantic import BaseModel, ConfigDict,EmailStr
+from pydantic import BaseModel, ConfigDict,EmailStr,Field
 
 # Fields the client sends
+# Fields the client sends (limits are checked here)
 class NoteCreate(BaseModel):
-    title: str
-    content: str = ""
+    title: str = Field(min_length=1, max_length=100)
+    content: str = Field(default="", max_length=10_000)
+    
 
 # Fields the API sends back
-class NoteResponse(NoteCreate):
+# Fields the API sends back (no limits, so old notes still load)
+class NoteResponse(BaseModel):
     id: int
-    model_config = ConfigDict(from_attributes=True)  # lets Pydantic read SQLAlchemy objects
+    title: str
+    content: str
+    model_config = ConfigDict(from_attributes=True)
 
 
 # USER
 class UserCreate(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(min_length=8, max_length=128)
 
 class UserResponse(BaseModel):
     id: int

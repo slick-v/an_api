@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { createNote, deleteNote, getNotes, updateNote } from './api'
+import { createNote, deleteNote, getNotes, PAGE_SIZE, updateNote } from './api'
 
 const emptyForm = { title: '', content: '' }
 
@@ -9,20 +9,39 @@ export default function Notes({ onLogout }) {
   const [editingId, setEditingId] = useState(null) // null = creating a new note
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [hasMore, setHasMore] = useState(false)
 
   function handleError(err) {
     if (err.status === 401) onLogout() // token expired
     else setError(err.message)
   }
 
-  // READ
+  // READ (first page)
   useEffect(() => {
     getNotes()
-      .then(setNotes)
+      .then((page) => {
+        setNotes(page)
+        setHasMore(page.length === PAGE_SIZE)
+      })
       .catch(handleError)
       .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // READ (next page: notes older than the last one shown)
+  async function loadMore() {
+    setError('')
+    setLoading(true)
+    try {
+      const page = await getNotes(notes.at(-1)?.id)
+      setNotes((prev) => [...prev, ...page])
+      setHasMore(page.length === PAGE_SIZE)
+    } catch (err) {
+      handleError(err)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   function resetForm() {
     setForm(emptyForm)
@@ -36,7 +55,7 @@ export default function Notes({ onLogout }) {
     try {
       if (editingId === null) {
         const created = await createNote(form)
-        setNotes((prev) => [...prev, created])
+        setNotes((prev) => [created, ...prev]) // newest first
       } else {
         const updated = await updateNote(editingId, form)
         setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)))
@@ -113,6 +132,12 @@ export default function Notes({ onLogout }) {
           </article>
         ))}
       </div>
+
+      {hasMore && (
+        <button className="secondary load-more" onClick={loadMore} disabled={loading}>
+          Load more
+        </button>
+      )}
     </>
   )
 }
