@@ -1,6 +1,7 @@
 # main.py
 import logging
 import os
+import time
 from fastapi import FastAPI, Depends, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -23,6 +24,19 @@ logger = logging.getLogger("uvicorn.error")
 
 app = FastAPI()
 
+
+# Time every request, and log the slow ones
+SLOW_MS = 500
+
+@app.middleware("http")
+async def measure_time(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    ms = (time.perf_counter() - start) * 1000
+    response.headers["Server-Timing"] = f"app;dur={ms:.1f}"
+    if ms > SLOW_MS:
+        logger.warning("SLOW %s %s %s %.0f ms", request.method, request.url.path, response.status_code, ms)
+    return response
 
 @app.get("/health")
 def health():
