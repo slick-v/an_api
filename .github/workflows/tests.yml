@@ -28,6 +28,16 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
+                # Render's Key Value runs Valkey 8, which works like Redis
+      valkey:
+        image: valkey/valkey:8
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -39,6 +49,7 @@ jobs:
       - run: pytest
         env:
           TEST_DATABASE_URL: postgresql://test:test@localhost:5432/test
+          TEST_REDIS_URL: redis://localhost:6379/0
 
   frontend:
     runs-on: ubuntu-latest

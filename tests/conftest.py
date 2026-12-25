@@ -7,7 +7,7 @@ import tempfile
 # Don't point TEST_DATABASE_URL at a real database: every test empties it.
 _tmp = tempfile.mkdtemp().replace("\\", "/")
 os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL", f"sqlite:///{_tmp}/test.db")
-
+os.environ.pop("REDIS_URL", None)  # tests never touch your real Redis
 
 import pytest
 from fastapi.testclient import TestClient
