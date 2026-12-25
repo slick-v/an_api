@@ -1,7 +1,7 @@
 import jwt
 import pytest
 
-import auth
+from app import security
 
 USER = {"email": "a@example.com", "password": "password123"}
 
@@ -53,8 +53,8 @@ def test_login_is_required(client, method, path):
 
 def test_expired_token_is_rejected(client, monkeypatch):
     user_id = client.post("/register", json=USER).json()["id"]
-    monkeypatch.setattr(auth, "ACCESS_TOKEN_EXPIRE_MINUTES", -1)
-    token = auth.create_access_token(user_id)
+    monkeypatch.setattr(security, "ACCESS_TOKEN_EXPIRE_MINUTES", -1)
+    token = security.create_access_token(user_id)
     res = client.get("/me", headers={"Authorization": f"Bearer {token}"})
     assert res.status_code == 401
 

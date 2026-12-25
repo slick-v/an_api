@@ -5,7 +5,7 @@ import fakeredis
 import pytest
 from redis import Redis
 
-import rate_limit
+from app import rate_limit
 
 EMAIL = "a@example.com"
 PASSWORD = "password123"

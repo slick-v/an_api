@@ -1,7 +1,7 @@
 from sqlalchemy.exc import OperationalError
 
-from db import get_db
-from main import app
+from app.database import get_db
+from app.main import app
 
 
 def test_app_and_database_are_ready(client):

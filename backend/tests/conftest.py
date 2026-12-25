@@ -12,8 +12,8 @@ os.environ.pop("REDIS_URL", None)  # tests never touch your real Redis
 import pytest
 from fastapi.testclient import TestClient
 
-from db import Base, engine
-from main import app
+from app.database import Base, engine
+from app.main import app
 
 PASSWORD = "password123"
 

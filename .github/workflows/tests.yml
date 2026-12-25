@@ -12,6 +12,9 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
 
     # A temporary Postgres, the same kind of database Render uses
     services:
@@ -28,7 +31,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
-                # Render's Key Value runs Valkey 8, which works like Redis
+      # Render's Key Value runs Valkey 8, which works like Redis
       valkey:
         image: valkey/valkey:8
         ports: ["6379:6379"]
@@ -44,7 +47,7 @@ jobs:
         with:
           python-version-file: .python-version
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: backend/requirements*.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest
         env:

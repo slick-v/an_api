@@ -1,4 +1,3 @@
-import os
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -9,10 +8,10 @@ from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 
 
-import models 
-from db import get_db
+from app import models
+from app.config import SECRET_KEY
+from app.database import get_db
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me") #change key
 ALGORITHM ="HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

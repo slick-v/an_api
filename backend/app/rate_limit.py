@@ -2,12 +2,13 @@
 import hashlib
 import logging
 import math
-import os
 
 from fastapi import HTTPException
 from redis import Redis, RedisError
 from redis.backoff import NoBackoff
 from redis.retry import Retry
+
+from app.config import REDIS_URL
 
 MAX_TRIES = 5
 WINDOW_SECONDS = 300  # 5 minutes
@@ -21,7 +22,6 @@ def connect(url: str) -> Redis:
                           retry=Retry(NoBackoff(), 0))
 
 
-REDIS_URL = os.getenv("REDIS_URL")
 redis_client = connect(REDIS_URL) if REDIS_URL else None
 if redis_client is None:
     logger.warning("REDIS_URL is not set: login rate limiting is OFF")

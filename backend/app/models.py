@@ -1,7 +1,7 @@
 # models.py
 from sqlalchemy import Column, Integer, String, Text,ForeignKey, Index
 from sqlalchemy.orm import relationship
-from db import Base
+from app.database import Base
 
 # NOTES
 class Note(Base):
